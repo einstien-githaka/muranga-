@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>MURANG'A HOOK'S UP</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family: 'Segoe UI', sans-serif; }
+        body {
+            background: linear-gradient(135deg, #0f001a, #2a0033);
+            color: #fff;
+            min-height: 100vh;
+            text-align: center;
+            padding: 20px;
+        }
+        .title {
+            font-size: 4.5rem; font-weight: 900;
+            background: linear-gradient(to right, #ff0066, #ff3399, #ff66cc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+        .btn {
+            display: inline-block; padding: 18px 35px; margin: 15px;
+            font-size: 1.3rem; border-radius: 50px; text-decoration: none;
+            font-weight: bold; transition: 0.4s;
+        }
+        .btn.provider { background: #ff0066; color: white; }
+        .btn.client   { background: #9900cc; color: white; }
+        .btn.login    { background: transparent; color: #ff3399; border: 3px solid #ff3399; }
+        .btn.whatsapp { background: #25D366; color: white; padding: 15px 30px; border-radius: 50px; font-size: 1.4rem; }
+        .btn:hover, .btn.whatsapp:hover { transform: scale(1.1); }
+
+        .form {
+            background: rgba(0,0,0,0.6); padding: 40px; border-radius: 20px;
+            max-width: 500px; margin: 30px auto; backdrop-filter: blur(10px);
+        }
+        .form input, .form select {
+            width: 100%; padding: 16px; margin: 12px 0; border: none;
+            border-radius: 12px; background: rgba(255,255,255,0.1); color: white; font-size: 1.1rem;
+        }
+        .form input::placeholder { color: #ff99cc; }
+        .form button { background: #ff0066; color: white; padding: 16px; border: none; border-radius: 50px; width: 100%; font-size: 1.3rem; cursor: pointer; margin-top: 20px; }
+
+        .profile-card {
+            background: rgba(255,255,255,0.1); padding: 20px; border-radius: 20px; margin: 20px auto; max-width: 400px;
+            backdrop-filter: blur(10px);
+        }
+        .profile-card img { width: 150px; height: 150px; object-fit: cover; border-radius: 50%; border: 5px solid #ff3399; }
+        .gallery img { width: 140px; height: 200px; object-fit: cover; margin: 8px; border-radius: 15px; border: 3px solid #ff3399; }
+        .hidden { display: none; }
+        .back { color: #ff66cc; margin: 20px; display: inline-block; }
+
+        @media (max-width: 600px) { .title { font-size: 3rem; } }
+    </style>
+</head>
+<body>
+
+<div id="landing" class="container">
+    <h1 class="title">MURANG'A HOOK'S UP</h1>
+    <p style="font-size:1.6rem;margin:30px;">Murang'a Hottest Connection Spot</p>
+    <a href="#" onclick="show('provider-reg')" class="btn provider">I'm a Lady (Join)</a><br>
+    <a href="#" onclick="show('browse')" class="btn client">Browse Ladies</a><br>
+    <a href="#" onclick="show('login')" class="btn login">Login</a>
+</div>
+
+<div id="provider-reg" class="container hidden">
+    <h1 class="title">Join as a Lady</h1>
+    <div class="form">
+        <input type="text" id="lady-name" placeholder="Your Sexy Name" required />
+        <input type="tel" id="lady-phone" placeholder="WhatsApp Number (07.. or 01..)" required />
+        <select id="lady-location">
+            <option value="">Select Your Town</option>
+            <option>Murang'a Town</option>
+            <option>Kangema</option>
+            <option>Kenol</option>
+            <option>Maragua</option>
+            <option>Kandara</option>
+            <option>Gatanga</option>
+            <option>Kigumo</option>
+            <option>Other</option>
+        </select>
+        <input type="email" id="lady-email" placeholder="Email (optional)" />
+        <button onclick="providerRegister()">Join the Game</button>
+    </div>
+    <a href="#" onclick="show('landing')" class="back">Back</a>
+</div>
+
+<div id="browse" class="container hidden">
+    <h1 class="title">Available Queens</h1>
+    <div id="ladies-list"></div>
+    <a href="#" onclick="show('landing')" class="back">Back</a>
+</div>
+
+<div id="dashboard" class="container hidden">
+    <h1 class="title">Your Profile</h1>
+    <div class="profile-card" id="my-profile"></div>
+    <div class="gallery" id="my-gallery"></div>
+    <a href="#" onclick="show('landing')" class="back">Logout</a>
+</div>
+
+<script>
+
+// ==========================
+// ------ PAGE SWITCH --------
+// ==========================
+
+function show(page) {
+    document.querySelectorAll('.container').forEach(div => div.classList.add('hidden'));
+    document.getElementById(page).classList.remove('hidden');
+
+    if (page === 'browse') loadLadies();
+    if (page === 'dashboard') loadMyProfile();
+}
+
+
+
+// ==========================
+// -------- REGISTER --------
+// ==========================
+
+function providerRegister() {
+    const name = document.getElementById('lady-name').value;
+    const phone = document.getElementById('lady-phone').value.trim().replace(/\D/g,'');
+    const location = document.getElementById('lady-location').value;
+    const email = document.getElementById('lady-email').value;
+
+    if (!name || !phone || !location) {
+        alert("Fill name, WhatsApp & location!");
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("name", name);
+    formData.append("phone", "254" + phone.substr(-9));
+    formData.append("location", location);
+    formData.append("email", email);
+
+    fetch("register.php", {
+        method: "POST",
+        body: formData
+    })
+    .then(res => res.text())
+    .then(data => {
+        if (data.includes("success")) {
+            alert("Welcome Queen! You're now live!");
+            localStorage.setItem("currentLadyPhone", "254" + phone.substr(-9));
+            show('dashboard');
+        } else {
+            alert("Registration failed!");
+        }
+    })
+    .catch(err => alert("Error: " + err));
+}
+
+
+
+// ==========================
+// ------ LOAD LADIES -------
+// ==========================
+
+function loadLadies() {
+    fetch("fetch_ladies.php")
+    .then(res => res.json())
+    .then(ladies => {
+        const list = document.getElementById('ladies-list');
+        list.innerHTML = '';
+
+        if (ladies.length === 0) {
+            list.innerHTML = "<p>No ladies yet. Be the first!</p>";
+            return;
+        }
+
+        ladies.forEach(lady => {
+            const waLink = `https://wa.me/${lady.phone}?text=Hey%20${lady.name}%20👋`;
+
+            const card = `
+                <div class="profile-card">
+                    ${lady.profile_pic 
+                        ? `<img src="${lady.profile_pic}" />` 
+                        : '<div style="width:150px;height:150px;background:#333;border-radius:50%;margin:auto;"></div>'}
+                    
+                    <h2>${lady.name}</h2>
+                    <p>📍 ${lady.location}</p>
+
+                    <a href="${waLink}" target="_blank" class="btn whatsapp">Chat on WhatsApp</a>
+
+                    <div class="gallery">
+                        ${lady.photos ? JSON.parse(lady.photos).map(p => `<img src="${p}">`).join('') : ''}
+                    </div>
+                </div>
+            `;
+
+            list.innerHTML += card;
+        });
+    });
+}
+
+
+
+// ==========================
+// ------ LOAD PROFILE ------
+// ==========================
+
+function loadMyProfile() {
+    const phone = localStorage.getItem("currentLadyPhone");
+    if (!phone) { show('landing'); return; }
+
+    fetch("get_profile.php?phone=" + phone)
+    .then(res => res.json())
+    .then(lady => {
+        if (!lady) {
+            show('landing');
+            return;
+        }
+
+        const waLink = `https://wa.me/${lady.phone}`;
+
+        document.getElementById('my-profile').innerHTML = `
+            ${lady.profile_pic 
+                ? `<img src="${lady.profile_pic}" />`
+                : '<div style="width:150px;height:150px;background:#333;border-radius:50%;margin:auto;"></div>'}
+
+            <h2>${lady.name}</h2>
+            <p>📍 ${lady.location}</p>
+            <p>WhatsApp: ${lady.phone}</p>
+
+            <a href="${waLink}" class="btn whatsapp" target="_blank">Open My WhatsApp</a>
+            <br><br>
+
+            <input type="file" accept="image/*" onchange="uploadProfile(this)">
+            <br>
+            <input type="file" accept="image/*" multiple onchange="uploadGallery(this)">
+        `;
+
+        document.getElementById('my-gallery').innerHTML =
+            lady.photos ? JSON.parse(lady.photos).map(p => `<img src="${p}">`).join('') : '';
+    });
+}
+
+
+
+// ==========================
+// ---- UPLOAD PROFILE ------
+// ==========================
+
+function uploadProfile(input) {
+    const phone = localStorage.getItem("currentLadyPhone");
+    if (!phone || !input.files[0]) return;
+
+    const reader = new FileReader();
+
+    reader.onload = e => {
+        const formData = new FormData();
+        formData.append("phone", phone);
+        formData.append("photo", e.target.result);
+
+        fetch("upload_profile.php", {
+            method: "POST",
+            body: formData
+        })
+        .then(res => res.text())
+        .then(data => {
+            if (data.includes("success")) {
+                loadMyProfile();
+            }
+        });
+    };
+
+    reader.readAsDataURL(input.files[0]);
+}
+
+
+
+// ==========================
+// ----- UPLOAD GALLERY -----
+// ==========================
+
+function uploadGallery(input) {
+    const phone = localStorage.getItem("currentLadyPhone");
+    if (!phone || input.files.length === 0) return;
+
+    [...input.files].forEach(file => {
+        const reader = new FileReader();
+
+        reader.onload = e => {
+            const formData = new FormData();
+            formData.append("phone", phone);
+            formData.append("photo", e.target.result);
+
+            fetch("upload_gallery.php", {
+                method: "POST",
+                body: formData
+            })
+            .then(res => res.text())
+            .then(data => {
+                if (data.includes("success")) {
+                    loadMyProfile();
+                }
+            });
+        };
+
+        reader.readAsDataURL(file);
+    });
+}
+
+</script>
+
+
+</body>
+</html>
